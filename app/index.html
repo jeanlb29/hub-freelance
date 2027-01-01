@@ -225,7 +225,7 @@ function render(){
 function dash(){
  const F=fac(),cur=F.filter(r=>r.annee===year),prev=F.filter(r=>r.annee===year-1);
  const paid=cur.filter(r=>r.payee),ca=paid.reduce((s,r)=>s+caHT(r),0);
- const wait=F.filter(r=>!r.payee),waitT=wait.reduce((s,r)=>s+ttc(r),0);
+ const wait=F.filter(r=>!r.payee),waitT=wait.reduce((s,r)=>s+(r.montant_ht||0),0);
  const mo=year===CY?NOW.getMonth()+1:12;
  const caPrev=prev.filter(r=>r.payee&&(r.mois||0)<=mo).reduce((s,r)=>s+caHT(r),0);
  const tvaNd=paid.filter(r=>!r.tva_declaree).reduce((s,r)=>s+(r.tva||0),0);
@@ -238,7 +238,7 @@ function dash(){
  return `<div class="row">${yearSel()}<span class="note">Chiffre d'affaires encaissé, hors taxes</span></div>
  <div class="kpis">
  <div class="kpi"><small>CA ${year}</small><strong>${eur(ca)}</strong><span>${diff===null?'&nbsp;':`${diff>=0?'+':''}${diff} % vs ${year-1}`}</span></div>
- <div class="kpi hot"><small>En attente de paiement</small><strong>${eur(waitT)}</strong><span>${wait.length} facture${wait.length>1?'s':''} TTC</span></div>
+ <div class="kpi hot"><small>En attente de paiement</small><strong>${eur(waitT)}</strong><span>${wait.length} facture${wait.length>1?'s':''} HT</span></div>
  <div class="kpi"><small>À provisionner ${year}</small><strong>${eur(tvaNd+urNd)}</strong><span title="TVA et URSSAF non déclarées">TVA ${eur(tvaNd)} · URSSAF ${eur(urNd)}</span></div>
  <div class="kpi"><small>Net annuel ${year}</small><strong>${eur(ca*(1-rate(year)))}</strong><span>Après URSSAF et impôt</span></div>
  <div class="kpi"><small>Net mensuel</small><strong>${eur(ca*(1-rate(year))/12)}</strong><span>Net annuel ÷ 12</span></div>
@@ -259,7 +259,7 @@ function dash(){
 function waitList(R){
  if(!R.length)return '<p class="note">Aucune facture en attente.</p>';
  return R.slice().sort((a,b)=>String(a.date_emission||a.annee).localeCompare(String(b.date_emission||b.annee))).map(r=>{const st=status(r);const ag=r.date_emission?Math.round((NOW-new Date(r.date_emission+'T12:00'))/864e5):null;
-  return `<button class="li" data-open="${esc(r.id)}"><span class="d">${dday(r)}${r.date_emission&&+r.date_emission.slice(0,4)!==CY&&+r.date_emission.slice(0,4)===r.annee?' '+r.annee:''}</span><span><span class="t">${esc(r.production)}</span><span class="s">${esc(r.numero||'')}${r.projet?' · '+esc(r.projet):''}</span></span><span class="v">${eur(ttc(r))}<small class="${st==='late'?'w':'m'}">${ag!==null?ag+' j':st==='late'?'En retard':'En attente'}</small></span></button>`}).join('');
+  return `<button class="li" data-open="${esc(r.id)}"><span class="d">${dday(r)}${r.date_emission&&+r.date_emission.slice(0,4)!==CY&&+r.date_emission.slice(0,4)===r.annee?' '+r.annee:''}</span><span><span class="t">${esc(r.production)}</span><span class="s">${esc(r.numero||'')}${r.projet?' · '+esc(r.projet):''}</span></span><span class="v">${eur(r.montant_ht||0)}<small class="${st==='late'?'w':'m'}">${ag!==null?ag+' j':st==='late'?'En retard':'En attente'}</small></span></button>`}).join('');
 }
 
 /* ---------- Activité ---------- */
