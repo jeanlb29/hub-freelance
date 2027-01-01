@@ -176,8 +176,8 @@ const MO=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Se
 const NOW=new Date(), CY=NOW.getFullYear();
 let SET={rates:{2021:22,2022:22,2023:23,2024:23.04,2025:23.04,2026:23.044}};
 try{const x=JSON.parse(localStorage.getItem('hubfl-set')||'null');if(x&&x.rates)SET=x}catch(e){}
-SET.detail=SET.detail||{};for(const y of [2026,2027])SET.detail[y]=SET.detail[y]||{...DEFD};
 const DEFD={cot:21.2,cfp:0.1,cci:0.044,vl:1.7},DN={cot:'Cotisations sociales',cfp:'Formation pro (CFP)',cci:'Taxe CCI/CMA',vl:'Versement libératoire'};
+SET.detail=SET.detail||{};for(const y of [2026,2027])SET.detail[y]=SET.detail[y]||{...DEFD};
 const det=y=>SET.detail?.[y]||(y>=2026?DEFD:null);
 const rate=y=>{const d=det(y);if(d)return Object.values(d).reduce((s,v)=>s+(+v||0),0)/100;const k=Object.keys(SET.rates).map(Number).sort((a,b)=>a-b);const v=SET.rates[y]??SET.rates[k.filter(x=>x<=y).pop()??k[0]];return(+v||0)/100};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
