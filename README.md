@@ -19,4 +19,5 @@ sur l'API du serveur par `public/shim.js`.
 - `POST /api/bank/connect` · `GET /api/bank/callback` · `POST /api/bank/sync` · `GET /api/bank/status`
 - `GET /api/transactions` · `PATCH /api/transactions/<id>` (rapprochement facture)
 - `POST /api/read-invoice` (capture → champs de facture)
+- Pages publiques : `/confidentialite.html`, `/conditions.html` (demandées par Enable Banking)
 - Cron quotidien 6 h UTC : récupération des virements.
