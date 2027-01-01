@@ -1,0 +1,12 @@
+{
+  "name": "hub-freelance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "sh scripts/build.sh",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "db:init": "wrangler d1 execute hub-freelance --remote --file=schema.sql"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}

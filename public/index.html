@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hub Freelance</title>
+<meta name="claude:search" content="Application de suivi d'activité freelance : listing des factures par année, fiches clients avec historique de tarif, calculatrice de déclaration TVA et URSSAF, tableau de bord du chiffre d'affaires. On colle une capture de facture pour la créer. Ressemble à un logiciel de gestion ou de comptabilité pour indépendant.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:dark;--bg:#0d0e12;--pn:#17191f;--pn2:#1e2129;--ink:#eceef3;--mut:#8d93a1;--ln:#262932;--ac:#4c8dff;--ok:#5ee0a0;--okb:#123a2a;--warn:#ff8a7a;--warnb:#3a1c18;--wait:#ffbf66;--waitb:#3a2a12}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px max(4vw,16px);background:var(--bg);color:var(--ink);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:4}
+header h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.01em}
+header h1 b{color:var(--ac)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:inherit;font:inherit;font-size:15px;padding:10px 16px;border-radius:99px;cursor:pointer;min-height:44px;opacity:.65}
+nav button[aria-current=true]{opacity:1;background:var(--ink);color:var(--bg)}
+main{padding:20px max(4vw,16px);max-width:1240px;margin:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select,input,button.b{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--ink)}
+button.b{cursor:pointer;font-weight:500}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}
+select,input,button.b{background:var(--pn2)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-bottom:20px}
+.kpi small,.kpi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi{background:var(--pn);padding:16px 18px;border:1px solid var(--ln);border-radius:16px}
+.kpi:first-child{background:var(--ac);border-color:var(--ac);color:#fff}.kpi:first-child small,.kpi:first-child span{color:#ffffffcc}
+.kpi small{display:block;color:var(--mut);font-size:14px}
+.kpi strong{display:block;font-size:clamp(26px,4vw,38px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mut)}
+.kpi.hot strong{color:var(--wait)}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:20px}
+.pn h2{margin:0 0 12px;font-size:20px;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:200px;padding-top:10px}
+.bar{display:flex;gap:2px;align-items:end;height:100%}
+.bar i{flex:1;border-radius:4px 4px 1px 1px;background:#2d3340}
+.bar i.c{background:var(--ac)}
+.blab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;font-size:13px;color:var(--mut);text-align:center;margin-top:6px}
+.leg{font-size:14px;color:var(--mut);margin-top:8px}.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.hb div{height:14px;background:var(--ac);border-radius:3px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:14px;padding:8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--ln);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.m:not(.q) td{padding-left:18px}tr.m td{background:var(--pn2);font-weight:600;font-size:14px}tr.q td{background:color-mix(in srgb,var(--ac) 16%,var(--pn));font-size:16px;padding:12px 10px}tr.q td>span:first-child{margin-right:14px}tr.q .qs{font-weight:400;font-size:14px;color:var(--mut)}tr.q .qs .tag{margin-left:4px}
+tr.sel td{background:color-mix(in srgb,var(--ac) 12%,transparent)}
+tbody tr:not(.m){cursor:pointer}
+input[type=checkbox]{appearance:none;width:22px;height:22px;min-height:0;padding:0;border:2px solid var(--mut);border-radius:50%;background:var(--pn);cursor:pointer;display:inline-grid;place-content:center;vertical-align:middle}
+input[type=checkbox]:checked{border-color:var(--ac);background:var(--ac)}
+input[type=checkbox]:checked::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;white-space:nowrap;font-weight:500}
+.t-ok{color:var(--ok);background:var(--okb)}.t-w{color:var(--warn);background:var(--warnb)}.t-m{color:var(--wait);background:var(--waitb)}.t-n{color:var(--mut);background:var(--pn2)}
+.dots{white-space:nowrap;font-size:13px;color:var(--mut)}.dots b{color:var(--ok);font-weight:600}
+#selbar{position:fixed;left:0;right:0;bottom:0;background:var(--pn2);color:var(--ink);border-top:1px solid var(--ac);box-shadow:0 -10px 30px #0008;padding:12px max(4vw,16px);display:none;flex-wrap:wrap;gap:10px 22px;align-items:center;z-index:5}
+#selbar.on{display:flex}
+#selbar div small{display:block;opacity:.65;font-size:13px}
+#selbar div strong{font-size:20px;font-variant-numeric:tabular-nums}
+#selbar .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+#selbar button{background:transparent;color:inherit;border-color:var(--ln)}
+#selbar button.p{background:var(--ac);border-color:var(--ac)}
+#drop{border:2px dashed var(--ln);border-radius:12px;padding:16px;text-align:center;color:var(--mut);margin-bottom:14px}
+#drop.over{border-color:var(--ac);color:var(--ac)}
+dialog{border:1px solid var(--ln);border-radius:16px;padding:0;background:var(--pn);color:var(--ink);width:min(560px,94vw)}
+dialog::backdrop{background:#000b}
+.cc:hover,tbody tr:not(.m):hover td{background:var(--pn2)}
+dialog form{padding:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+dialog h3{grid-column:1/-1;margin:0;font-size:20px}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+dialog label.f{grid-column:1/-1}
+dialog .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+dialog .act{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+dialog img{grid-column:1/-1;max-width:100%;max-height:220px;object-fit:contain;border:1px solid var(--ln);border-radius:8px}
+.note{font-size:14px;color:var(--mut)}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.cyh{display:flex;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid var(--ln)}.cyh h2{margin:0;font-size:22px}.cyh span{color:var(--mut);font-size:14px}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) auto 3.6em 7em;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--ln);color:inherit;font:inherit;text-align:left;padding:11px 4px;cursor:pointer;min-height:44px}
+.cl:hover{background:var(--pn)}.cn{font-weight:500;display:flex;align-items:center;gap:8px}.cn i{width:6px;height:6px;border-radius:50%;background:var(--ac)}.ck{color:var(--mut);font-size:14px}.ca{text-align:right;font-variant-numeric:tabular-nums}.pc{color:var(--ac);font-weight:500}
+.lk{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;padding:8px 0;min-height:44px}.lk:hover{color:var(--ink)}
+.ch{margin:4px 0 18px}.ch h2{font-size:clamp(28px,4vw,40px);margin:0;line-height:1.1;font-weight:600}.ch p{margin:6px 0 0;color:var(--mut)}.yrs{display:flex;flex-wrap:wrap;gap:6px 18px}.yrs b{color:var(--ink);font-weight:500}
+table.min td{padding:11px 8px}.tj{display:flex;align-items:center;gap:10px;min-width:9em}.tj i{height:6px;border-radius:3px;background:var(--ac);flex:none;max-width:60%}.tj span{font-variant-numeric:tabular-nums}
+.ech{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.ech small{display:block;color:var(--mut);font-size:14px}.ech strong{font-size:18px;font-variant-numeric:tabular-nums}
+button.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.rates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.rates label{display:grid;gap:4px;color:var(--mut);font-size:14px}.rates span{display:flex;align-items:center;gap:6px;color:var(--ink)}.rates input{width:100%}
+.cc{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.cy{margin-bottom:26px}.cy h2{font-size:22px;font-weight:600;margin:0 0 10px}.cy h2 .note{font-weight:400;margin-left:8px}
+.cc strong{display:block;font-size:17px}.cc span{color:var(--mut);font-size:14px}
+.cc em{font-style:normal;font-size:22px;font-weight:600;display:block;margin-top:6px}
+#msg{min-height:1.5em;font-size:14px;color:var(--mut)}
+.li{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--ln);color:inherit;font:inherit;text-align:left;padding:10px 2px;cursor:pointer;min-height:48px}
+.li:hover{background:var(--pn2)}.hov{opacity:0;transition:opacity .15s}.li:hover .hov,.li:focus-within .hov{opacity:1}@media(hover:none){.hov{opacity:1}}.li:last-child{border-bottom:0}.li .d{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}.li .t{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li .s{display:block;color:var(--mut);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.li .v small{display:block;font-size:12px}
+.li .v small.ok{color:var(--ok)}.li .v small.w{color:var(--warn)}.li .v small.m{color:var(--wait)}
+.mh{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 2px;display:flex;justify-content:space-between}.mh:first-child{margin-top:0}
+.pnh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.pnh h2{margin:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-variant-numeric:tabular-nums}
+.cal b{font-size:12px;color:var(--mut);font-weight:500;padding:4px 0}
+.cal span{height:40px;display:grid;place-content:center;border-radius:10px;font-size:15px;color:var(--mut)}
+.cal span.on{background:var(--ac);color:#fff;font-weight:600;cursor:pointer}.cal span.ap{box-shadow:inset 0 0 0 2px var(--ac);color:var(--ink);cursor:pointer}.cal span.td{outline:1px solid var(--mut)}.cal span.ev{box-shadow:inset 0 0 0 2px var(--ok);color:var(--ink);cursor:help}.cal span.ag{background:var(--pn2);color:var(--ink);cursor:help}
+.mini{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;align-items:end;height:110px}.mini i{background:var(--ac);border-radius:3px 3px 1px 1px;min-height:2px;display:block}.mini button{all:unset;cursor:pointer;height:100%;display:flex;align-items:end}.mini button i{width:100%}.mini button[aria-pressed=true] i{background:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.tile:hover{border-color:var(--mut)}.tile[aria-pressed=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--pn))}
+.tile small{display:block;color:var(--mut);font-size:13px}.tile strong{display:block;font-size:clamp(20px,2.6vw,26px);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}.tile span{font-size:13px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spark{width:100%;height:130px;display:block}
+.dl{display:grid;gap:2px;margin:6px 0}.dl label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--ln);cursor:pointer;color:var(--ink);font-size:15px}.dl label span small{display:block;color:var(--mut);font-size:13px}.dl .n{font-variant-numeric:tabular-nums;white-space:nowrap}.dl .neg{color:var(--ok)}
+#ddlg form{display:block}#ddlg .sum{display:grid;gap:6px;background:var(--pn2);border-radius:12px;padding:12px 14px;margin:12px 0;font-variant-numeric:tabular-nums}#ddlg .sum div{display:flex;justify-content:space-between;gap:10px}#ddlg .sum .tot{font-size:20px;font-weight:600;border-top:1px solid var(--ln);padding-top:8px}
+#ddlg .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}#ddlg .g3{display:grid;grid-template-columns:minmax(0,1fr) 8em auto;gap:8px;align-items:end;margin-top:8px}
+#ddlg h4{margin:14px 0 4px;font-size:15px;font-weight:600}
+@media(max-width:760px){#ddlg .g3{grid-template-columns:1fr 1fr}#ddlg .g3 button{grid-column:1/-1}}
+@media(max-width:760px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.stack tr.m{display:block}.stack tr.m td{padding-inline-start:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><h1>Hub <b>Freelance</b></h1>
+<nav id="nav"><button data-v="dash" aria-current="true">Finances</button><button data-v="act">Activité</button><button data-v="fac">Factures</button><button data-v="cli">Clients</button><button data-v="dec">Déclarations</button><button data-v="bank">Banque</button><button data-v="set">Réglages</button></nav></header>
+<main id="main"><p>Chargement de l'historique…</p></main>
+<div id="selbar" role="region" aria-label="Sélection">
+<div><small>Factures</small><strong id="sN">0</strong></div>
+<div><small>Total HT</small><strong id="sHT">0</strong></div>
+<div><small>TVA collectée</small><strong id="sTVA">0</strong></div>
+<div><small>Total TTC</small><strong id="sTTC">0</strong></div>
+<div><small>URSSAF + impôt</small><strong id="sUR">0</strong></div>
+<div class="acts"><button class="b p" id="bTva">Déclarer TVA</button><button class="b p" id="bUr">Déclarer URSSAF</button><button class="b" id="bUn">Retirer déclaration</button><button class="b" id="bCopy">Copier le HT</button><button class="b" id="bClr">Vider</button></div>
+</div>
+<dialog id="dlg"><form id="frm" method="dialog">
+<h3 id="dT">Facture</h3>
+<img id="dImg" alt="Capture de la facture" hidden>
+<label>Production (client)<input id="fProd" list="dlClients" required></label>
+<label>Projet<input id="fProj"></label>
+<label>N° facture<input id="fNum"></label>
+<label>Date d'émission<input id="fDate" type="date"></label>
+<label>Montant HT (€)<input id="fHT" type="number" step="0.01" required></label>
+<label>TVA (€)<input id="fTVA" type="number" step="0.01"></label>
+<label>Jours facturés<input id="fJ" type="number" step="0.5"></label>
+<label>Dates de tournage<input id="fShoot" placeholder="ex. 10-11 février ou 2026-02-18"></label>
+<label>Date de paiement<input id="fPaid" type="date"></label>
+<label>Année d'encaissement<input id="fY" type="number"></label>
+<label>Mois (si pas de date)<select id="fM"></select></label>
+<label class="f">Notes<input id="fNotes"></label>
+<label class="chk"><input type="checkbox" id="fP"> Payée</label>
+<label class="chk"><input type="checkbox" id="fTD"> TVA déclarée</label>
+<label class="chk"><input type="checkbox" id="fUD"> URSSAF déclarée</label>
+<div class="act"><button type="button" class="b" id="dDel">Supprimer</button><button type="button" class="b" id="dCancel">Annuler</button><button type="submit" class="b p" id="dSave">Enregistrer</button></div>
+</form></dialog>
+<dialog id="edlg"><form id="efrm" method="dialog" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<h3 id="eT">Ajouter un événement</h3>
+<label class="f" id="eTL">Titre<input id="eTit" placeholder="ex. Tournage clip"></label>
+<label id="eDL">Du<input id="eD1" type="date"></label><label id="eD2L">Au (si plusieurs jours)<input id="eD2" type="date"></label>
+<label class="f">Facture liée<select id="eFac"></select></label>
+<p class="note f" id="eNote" style="grid-column:1/-1;margin:0">Sans facture, il est classé dans Événements (rencontre, salon, projection…).</p>
+<div class="act"><button type="button" class="b" id="eDel" style="margin-right:auto">Retirer</button><button type="button" class="b" id="eUn">Remettre à trier</button><button type="button" class="b" id="eCancel">Annuler</button><button type="submit" class="b p">Enregistrer</button></div>
+</form></dialog>
+<dialog id="ddlg"><form id="dfrm" method="dialog">
+<h3 id="ddT" style="margin:0;font-size:20px">Déclarer</h3>
+<div class="g2"><label class="note" style="display:grid;gap:4px">Période<select id="dPer"></select></label><label class="note" style="display:grid;gap:4px">Date de dépôt<input id="dDate" type="date"></label></div>
+<h4>Factures incluses</h4><div class="dl" id="dFac"></div>
+<div id="dTvaBox"><h4>TVA déductible</h4><p class="note" style="margin:0">Cochez une dépense pour la retirer du total, ou ajoutez-en une.</p><div class="dl" id="dDep"></div>
+<div class="g3"><label class="note" style="display:grid;gap:4px">Dépense<input id="dDepL" placeholder="ex. Objectif, logiciel"></label><label class="note" style="display:grid;gap:4px">TVA (€)<input id="dDepV" type="number" step="0.01"></label><button type="button" class="b" id="dDepAdd">Ajouter</button></div></div>
+<div id="dUrBox" class="g2"><label class="note" style="display:grid;gap:4px">Taux global (%)<input id="dRate" type="number" step="0.01"></label><p class="note" style="margin:0;align-self:end">Cotisations, CFP, CCI/CMA et versement libératoire réunis (détail dans Réglages).</p></div>
+<div class="sum" id="dSum"></div>
+<div class="g2"><label class="note" style="display:grid;gap:4px">Montant payé (€)<input id="dPaid" type="number" step="0.01"></label><span></span></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px"><button type="button" class="b" id="dClose">Annuler</button><button type="submit" class="b p" id="dOk">Valider la déclaration</button></div>
+</form></dialog>
+<datalist id="dlClients"></datalist>
+<script src="shim.js"></script>
+<script>
+{
+const MO=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const NOW=new Date(), CY=NOW.getFullYear();
+let SET={rates:{2021:22,2022:22,2023:23,2024:23.04,2025:23.04,2026:23.044}};
+try{const x=JSON.parse(localStorage.getItem('hubfl-set')||'null');if(x&&x.rates)SET=x}catch(e){}
+SET.detail=SET.detail||{};for(const y of [2026,2027])SET.detail[y]=SET.detail[y]||{...DEFD};
+const DEFD={cot:21.2,cfp:0.1,cci:0.044,vl:1.7},DN={cot:'Cotisations sociales',cfp:'Formation pro (CFP)',cci:'Taxe CCI/CMA',vl:'Versement libératoire'};
+const det=y=>SET.detail?.[y]||(y>=2026?DEFD:null);
+const rate=y=>{const d=det(y);if(d)return Object.values(d).reduce((s,v)=>s+(+v||0),0)/100;const k=Object.keys(SET.rates).map(Number).sort((a,b)=>a-b);const v=SET.rates[y]??SET.rates[k.filter(x=>x<=y).pop()??k[0]];return(+v||0)/100};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const caHT=r=>r.type==='debours'?0:(r.montant_ht||0);
+const urOf=R=>R.reduce((s,r)=>s+caHT(r)*rate(r.annee),0);
+let decs={};try{decs=JSON.parse(localStorage.getItem('hubfl-decs')||'{}')}catch(e){}
+const encM=r=>{const dp=r.date_paiement,de=r.date_emission;if(dp&&+dp.slice(0,4)===r.annee)return+dp.slice(5,7);if(de&&+de.slice(0,4)===r.annee)return+de.slice(5,7);return r.mois};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(n||0).toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
+const eur2=n=>(n||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+let base=[],over={},db=null,view='dash',year=CY,q='',stat='',sel=new Set(),cli=null,editId=null,pendImg=null;
+const all=()=>{const m=new Map(base.map(r=>[String(r.id),r]));for(const[k,v]of Object.entries(over))m.set(k,{...m.get(k),...v,id:k});const CN={};for(const r of base)if(r.production)CN[r.production.toLowerCase().trim()]??=r.production;return[...m.values()].filter(r=>!r.deleted).map(r=>{const mo=encM(r);return{...r,production:r.production?(CN[r.production.toLowerCase().trim()]||r.production):r.production,mois:mo,trimestre:mo?Math.ceil(mo/3):r.trimestre}})};
+const fac=()=>all().filter(r=>r.type!=='depense_tva'&&(r.montant_ht||r.type==='facture'));
+const fdate=d=>d?esc(new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})):'—';
+const dday=r=>{const d=r.date_emission;if(!d)return'—';const dt=new Date(d+'T12:00');return dt.getDate()+' '+['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'][dt.getMonth()]+(+d.slice(0,4)!==r.annee?' '+d.slice(0,4):'')};
+const ttc=r=>r.montant_ttc??(caHT(r)+(r.tva||0));
+const status=r=>r.payee?'ok':(r.annee<CY||(r.annee===CY&&r.mois&&r.mois<NOW.getMonth())?'late':'wait');
+const years=()=>[...new Set([CY,...all().map(r=>r.annee)])].sort((a,b)=>b-a);
+const LS='hubfl-over';
+try{over=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+async function save(id,obj){over[id]={...(over[id]||{}),...obj};try{localStorage.setItem(LS,JSON.stringify(over))}catch(e){}
+ if(db){try{await db.doc('factures/'+id).set(over[id])}catch(e){msg('Enregistré sur cet appareil seulement')}}render()}
+function msg(t){const m=$('#msg');if(m)m.textContent=t}
+
+function nav(v){view=v;for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v===v);sel.clear();cli=null;render();scrollTo(0,0)}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)nav(b.dataset.v)});
+
+function yearSel(){return `<select id="ySel" aria-label="Année">${years().map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('')}</select>`}
+function bindYear(){const s=$('#ySel');if(s)s.onchange=()=>{year=+s.value;sel.clear();render()}}
+
+function render(){
+ const M=$('#main');
+ if(view==='dash')M.innerHTML=dash();
+ if(view==='act')M.innerHTML=actV();
+ if(view==='fac')M.innerHTML=facV();
+ if(view==='cli')M.innerHTML=cli?cliD():cliV();
+ if(view==='dec')M.innerHTML=decV();
+ if(view==='bank')M.innerHTML=bankV();
+ if(view==='set')M.innerHTML=setV();
+ bindYear();bindView();selbar();
+ $('#dlClients').innerHTML=[...new Set(fac().map(r=>r.production))].sort().map(c=>`<option value="${esc(c)}">`).join('');
+}
+
+function dash(){
+ const F=fac(),cur=F.filter(r=>r.annee===year),prev=F.filter(r=>r.annee===year-1);
+ const paid=cur.filter(r=>r.payee),ca=paid.reduce((s,r)=>s+caHT(r),0);
+ const wait=F.filter(r=>!r.payee),waitT=wait.reduce((s,r)=>s+ttc(r),0);
+ const mo=year===CY?NOW.getMonth()+1:12;
+ const caPrev=prev.filter(r=>r.payee&&(r.mois||0)<=mo).reduce((s,r)=>s+caHT(r),0);
+ const tvaNd=paid.filter(r=>!r.tva_declaree).reduce((s,r)=>s+(r.tva||0),0);
+ const urNd=urOf(paid.filter(r=>!r.urssaf_declaree));
+ const byM=y=>Array.from({length:12},(_,i)=>F.filter(r=>r.annee===y&&r.payee&&r.mois===i+1).reduce((s,r)=>s+caHT(r),0));
+ const a=byM(year),b=byM(year-1),mx=Math.max(...a,...b,1);
+ const byC={};for(const r of paid)byC[r.production]=(byC[r.production]||0)+caHT(r);
+ const top=Object.entries(byC).sort((x,y)=>y[1]-x[1]).slice(0,6),tmx=top[0]?.[1]||1;
+ const diff=caPrev?Math.round((ca/caPrev-1)*100):null;
+ return `<div class="row">${yearSel()}<span class="note">Chiffre d'affaires encaissé, hors taxes</span></div>
+ <div class="kpis">
+ <div class="kpi"><small>CA ${year}</small><strong>${eur(ca)}</strong><span>${diff===null?'&nbsp;':`${diff>=0?'+':''}${diff} % vs ${year-1}`}</span></div>
+ <div class="kpi hot"><small>En attente de paiement</small><strong>${eur(waitT)}</strong><span>${wait.length} facture${wait.length>1?'s':''} TTC</span></div>
+ <div class="kpi"><small>À provisionner ${year}</small><strong>${eur(tvaNd+urNd)}</strong><span title="TVA et URSSAF non déclarées">TVA ${eur(tvaNd)} · URSSAF ${eur(urNd)}</span></div>
+ <div class="kpi"><small>Net annuel ${year}</small><strong>${eur(ca*(1-rate(year)))}</strong><span>Après URSSAF et impôt</span></div>
+ <div class="kpi"><small>Net mensuel</small><strong>${eur(ca*(1-rate(year))/12)}</strong><span>Net annuel ÷ 12</span></div>
+ </div>
+ <div class="grid2">
+ <section class="pn"><h2>CA mensuel ${year} face à ${year-1}</h2>
+ <div class="bars">${a.map((v,i)=>`<div class="bar" title="${MO[i]} : ${eur(v)} / ${eur(b[i])}"><i style="height:${b[i]/mx*100}%"></i><i class="c" style="height:${v/mx*100}%"></i></div>`).join('')}</div>
+ <div class="blab">${MO.map(m=>`<span>${m.slice(0,1)}</span>`).join('')}</div>
+ <div class="leg"><b style="background:var(--ln)"></b>${year-1}<b style="background:var(--ac)"></b>${year}</div></section>
+ <section class="pn"><h2>Principaux clients ${year}</h2>
+ ${top.map(([c,v])=>`<div class="hb"><span>${esc(c)}</span><div style="width:${v/tmx*100}%"></div><span>${eur(v)}</span></div>`).join('')||'<p class="note">Aucune facture payée cette année.</p>'}
+ <p class="note">Part du premier client : ${ca?Math.round(tmx/ca*100):0} % du CA.</p></section>
+ </div>
+ <div class="grid2"><section class="pn"><h2>Prochaines déclarations</h2>${echeances()}</section>
+ <section class="pn"><h2>Factures en attente</h2>${waitList(wait)}</section></div>`;
+}
+
+function waitList(R){
+ if(!R.length)return '<p class="note">Aucune facture en attente.</p>';
+ return R.slice().sort((a,b)=>String(a.date_emission||a.annee).localeCompare(String(b.date_emission||b.annee))).map(r=>{const st=status(r);const ag=r.date_emission?Math.round((NOW-new Date(r.date_emission+'T12:00'))/864e5):null;
+  return `<button class="li" data-open="${esc(r.id)}"><span class="d">${dday(r)}${r.date_emission&&+r.date_emission.slice(0,4)!==CY&&+r.date_emission.slice(0,4)===r.annee?' '+r.annee:''}</span><span><span class="t">${esc(r.production)}</span><span class="s">${esc(r.numero||'')}${r.projet?' · '+esc(r.projet):''}</span></span><span class="v">${eur(ttc(r))}<small class="${st==='late'?'w':'m'}">${ag!==null?ag+' j':st==='late'?'En retard':'En attente'}</small></span></button>`}).join('');
+}
+
+/* ---------- Activité ---------- */
+const MS=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+const MN=['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
+const iso=(y,m,d)=>y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+function shoot(r){
+ const s=String(r.date_shoot||'').trim().toLowerCase();
+ if(s){
+  const isos=s.match(/\d{4}-\d{2}-\d{2}/g);if(isos)return{d:isos,ok:true};
+  const mi=MN.findIndex(m=>s.includes(m.replace('.','')))
+  ,mi2=mi>=0?mi:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'].findIndex(m=>s.includes(m));
+  const nums=(s.match(/\d{1,2}(?!\d)/g)||[]).map(Number).filter(n=>n>0&&n<32);
+  if(mi2>=0&&nums.length){const y=r.annee_emission||r.annee;let ds=nums;if(/^\d+\s*-\s*\d+/.test(s)&&nums.length===2&&nums[1]>nums[0])ds=Array.from({length:nums[1]-nums[0]+1},(_,i)=>nums[0]+i);return{d:ds.map(n=>iso(y,mi2+1,n)),ok:true}}
+ }
+ if(r.date_emission)return{d:[r.date_emission],ok:false};
+ return{d:[iso(r.annee,r.mois||1,1)],ok:false};
+}
+const actY=r=>+shoot(r).d[0].slice(0,4);
+function shootLabel(r){const{d,ok}=shoot(r);const a=new Date(d[0]+'T12:00'),b=new Date(d[d.length-1]+'T12:00');
+ const t=d.length>1?(a.getMonth()===b.getMonth()?a.getDate()+'-'+b.getDate()+' '+MS[a.getMonth()]:a.getDate()+' '+MS[a.getMonth()]+' - '+b.getDate()+' '+MS[b.getMonth()]):a.getDate()+' '+MS[a.getMonth()];
+ return ok?t:'≈ '+t}
+let calM=null,AG=[],AGS={};try{AGS=JSON.parse(localStorage.getItem('hubfl-ag')||'{}')}catch(e){}
+const agK=a=>a.id?'p:'+a.id:a.d[0]+'|'+a.t;
+let EVP={};try{EVP=JSON.parse(localStorage.getItem('hubfl-evp')||'{}')}catch(e){}
+let AGN={};try{AGN=JSON.parse(localStorage.getItem('hubfl-agn')||'{}')}catch(e){}
+const agName=a=>a.id?a.t:(AGN[agK(a)]||a.t);
+async function renameAg(a,n){if(a.id){await saveEvp(a.id,{...EVP[a.id],t:n});return}const k=agK(a);if(n&&n!==a.t)AGN[k]=n;else delete AGN[k];try{localStorage.setItem('hubfl-agn',JSON.stringify(AGN))}catch(e){}
+ const id='n_'+k.replace(/[^\w-]/g,'_');if(db){try{AGN[k]?await db.doc('agenda_noms/'+id).set({k,n:AGN[k]}):await db.doc('agenda_noms/'+id).delete()}catch(e){}}render()}
+const agAll=()=>[...AG,...Object.entries(EVP).map(([id,e])=>({...e,id}))];
+async function saveEvp(id,v){if(v)EVP[id]=v;else delete EVP[id];try{localStorage.setItem('hubfl-evp',JSON.stringify(EVP))}catch(e){}if(db){try{v?await db.doc('evenements/'+id).set(v):await db.doc('evenements/'+id).delete()}catch(e){}}render()}
+function linkedSet(){const days=new Set();for(const r of fac()){const sh=shoot(r);if(sh.ok)for(const d of sh.d)days.add(d)}return new Set(agAll().filter(a=>a.d.some(d=>days.has(d))).map(agK))}
+function facOpts(near,sel){const t=near?new Date(near+'T12:00'):NOW;return '<option value="">Aucune</option>'+fac().filter(r=>r.type!=='debours').map(r=>({r,g:Math.abs((r.date_emission?new Date(r.date_emission+'T12:00'):new Date(r.annee,(r.mois||6)-1,15))-t)})).sort((a,b)=>a.g-b.g).slice(0,40).map(({r})=>`<option value="${esc(r.id)}" ${String(sel)===String(r.id)?'selected':''}>${esc(r.numero||'—')} · ${esc(r.production)}${r.projet?' · '+esc(r.projet):''} · ${eur(caHT(r))}</option>`).join('')}
+let EDK=null;
+function openEv(a,ed){EDK=a?agK(a):null;$('#eT').textContent=a?(ed?'Modifier l\'événement':'Lier à une facture'):'Ajouter un événement';$('#eTit').value=a?agName(a):'';$('#eD1').value=a?a.d[0]:today();$('#eD2').value=a&&a.d.length>1?a.d[a.d.length-1]:'';
+ for(const id of ['#eDL','#eD2L'])$(id).hidden=!!a;$('#eTL').hidden=!!a&&!ed;$('#eDel').hidden=!ed;$('#eUn').hidden=!(ed&&a&&!a.id&&AGS[agK(a)]==='ok');$('#eNote').hidden=!!a;$('#eFac').innerHTML=facOpts(a?a.d[0]:null);$('#edlg').showModal()}
+function dayRange(a,b){const o=[];let x=new Date(a+'T12:00');const e=new Date((b&&b>=a?b:a)+'T12:00');while(x<=e&&o.length<60){o.push(x.toISOString().slice(0,10));x=new Date(x.getTime()+864e5)}return o}
+async function saveAg(k,v){if(v)AGS[k]=v;else delete AGS[k];try{localStorage.setItem('hubfl-ag',JSON.stringify(AGS))}catch(e){}
+ const id=k.replace(/[^\w-]/g,'_');if(db){try{v?await db.doc('agenda/'+id).set({k,v}):await db.doc('agenda/'+id).delete()}catch(e){}}render()}
+fetch('agenda.json').then(r=>r.json()).then(d=>{AG=d;if(view==='act')render()}).catch(()=>{});
+function actV(){
+ const LK=linkedSet();
+ const EVY=agAll().filter(a=>AGS[agK(a)]==='ok'&&!LK.has(agK(a))&&+a.d[0].slice(0,4)===year);
+ const R=[...fac().filter(r=>r.type!=='debours'&&actY(r)===year).map(r=>({r,s:shoot(r)}))].sort((a,b)=>a.s.d[0].localeCompare(b.s.d[0]));
+ const days=R.reduce((s,x)=>s+(x.r.jours||(x.s.ok?x.s.d.length:0)),0);
+ const ht=R.reduce((s,x)=>s+caHT(x.r),0),J=R.filter(x=>x.r.jours>0&&!x.r._ag),tj=J.length?J.reduce((s,x)=>s+caHT(x.r),0)/J.reduce((s,x)=>s+x.r.jours,0):0;
+ const projets=new Set(R.map(x=>x.r.production+'|'+x.r.projet)).size,cls=new Set(R.filter(x=>!x.r._ag).map(x=>x.r.production)).size;
+ if(calM===null||calM.y!==year){const lim=year===CY?NOW.getMonth()+1:12,ms=R.flatMap(x=>x.s.d.map(d=>+d.slice(5,7))).filter(v=>v<=lim);calM={y:year,m:ms.length?Math.max(...ms):lim}}
+ const m=calM.m,first=new Date(year,m-1,1),nd=new Date(year,m,0).getDate(),off=(first.getDay()+6)%7;
+ const map={};for(const x of R)for(const d of x.s.d)if(+d.slice(5,7)===m){const k=+d.slice(8,10);(map[k]=map[k]||{ok:false,ids:[]});map[k].ok=map[k].ok||x.s.ok;if(!x.r._ag)map[k].ids.push(x.r.id);(map[k].t=map[k].t||[]).push(x.r.production+' · '+x.r.projet)}
+ let cal='<div class="cal">'+['L','M','M','J','V','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(off);
+ const inMo=a=>a.d.some(d=>d.startsWith(iso(year,m,1).slice(0,8)));const agM=agAll().filter(a=>!AGS[agK(a)]&&!LK.has(agK(a))&&inMo(a)),evM=EVY.filter(inMo);
+ for(let d=1;d<=nd;d++){const e=map[d],td=year===CY&&m===NOW.getMonth()+1&&d===NOW.getDate();const V=e?[]:evM.filter(a=>a.d.includes(iso(year,m,d))),A=e?[]:[...V,...agM.filter(a=>a.d.includes(iso(year,m,d)))];cal+=`<span class="${e?(e.ok?'on':'ap'):A.length?(V.length?'ev':'ag'):''} ${td?'td':''}" ${A.length?`title="${esc(A.map(agName).join(', '))}"`:''} ${e?`${e.ids.length?`data-open="${esc(e.ids[0])}"`:''} title="${esc(e.t.join(', '))}"`:''}>${d}</span>`}
+ cal+='</div>';
+ const inM=R.filter(x=>x.s.d.some(d=>+d.slice(5,7)===m));
+ const jm=Array.from({length:12},(_,i)=>R.filter(x=>+x.s.d[0].slice(5,7)===i+1).reduce((s,x)=>s+(x.r.jours||(x.s.ok?x.s.d.length:1)),0)),jmx=Math.max(...jm,1);
+ const item=x=>x.r._ag?`<div class="li" style="cursor:default"><span class="d">${esc(shootLabel(x.r))}</span><span><span class="t">${esc(x.r.projet)}</span><span class="s">Agenda · ${x.r.jours} j · non facturé</span></span><span class="v" style="display:flex;gap:6px"><button class="b sm" data-aglk="${esc(x.r._ag)}">Lier</button><button class="b sm" data-agu="${esc(x.r._ag)}">${x.r._ag.startsWith('p:')?'Supprimer':'Annuler'}</button></span></div>`:`<button class="li" data-open="${esc(x.r.id)}"><span class="d">${esc(shootLabel(x.r))}</span><span><span class="t">${esc(x.r.projet||'Sans titre')}</span><span class="s">${esc(x.r.production)}${x.r.jours?' · '+String(x.r.jours).replace('.',',')+' j':''}${x.r.numero?' · '+esc(x.r.numero):''}</span></span><span class="v">${eur(caHT(x.r))}<small class="${x.r.payee?'ok':status(x.r)==='late'?'w':'m'}">${x.r.payee?'Payée':'En attente'}</small></span></button>`;
+ let chrono='',lm=0;for(const x of R){const mm=+x.s.d[0].slice(5,7);if(mm!==lm){lm=mm;const g=R.filter(y=>+y.s.d[0].slice(5,7)===mm);chrono+=`<div class="mh"><span>${MO[mm-1]}</span><span>${g.length} projet${g.length>1?'s':''} · ${eur(g.reduce((s,y)=>s+caHT(y.r),0))}</span></div>`}chrono+=item(x)}
+ return `<div class="row">${yearSel()}<span class="note">Ton activité réelle, classée par date de tournage (sinon date de facture, marquée ≈)</span></div>
+ <div class="kpis"><div class="kpi"><small>Projets ${year}</small><strong>${projets}</strong><span>${cls} client${cls>1?'s':''}</span></div>
+ <div class="kpi"><small>Jours tournés</small><strong>${String(days).replace('.',',')}</strong><span>${EVY.length} événement${EVY.length>1?'s':''} pro à côté</span></div>
+ <div class="kpi"><small>Tarif jour moyen</small><strong>${tj?eur(tj):'—'}</strong><span>HT, sur les jours connus</span></div>
+ <div class="kpi"><small>CA facturé</small><strong>${eur(ht)}</strong><span>HT, par date d'activité</span></div></div>
+ <div class="grid2">
+ <section class="pn"><div class="pnh"><h2>${MO[m-1]} ${year}</h2><span><button class="b sm" id="evAdd">+ Événement</button> <button class="b sm" id="calP" aria-label="Mois précédent" ${m<=1?'disabled':''}>‹</button> <button class="b sm" id="calN" aria-label="Mois suivant" ${m>=12?'disabled':''}>›</button></span></div>${cal}
+ <p class="note" style="margin:10px 0 0"><span class="tag" style="background:var(--ac);color:#fff">12</span> tournage &nbsp; <span class="tag" style="box-shadow:inset 0 0 0 2px var(--ac)">12</span> date de facture &nbsp; <span class="tag" style="box-shadow:inset 0 0 0 2px var(--ok)">12</span> événement &nbsp; <span class="tag" style="background:var(--pn2);color:var(--ink)">12</span> à trier</p></section>
+ <section class="pn"><h2>${MO[m-1]}</h2><div class="mh"><span>Projets</span><span>${inM.length}</span></div>${inM.map(item).join('')||'<p class="note">Aucun projet facturé ce mois-ci.</p>'}
+ ${evM.length?`<div class="mh"><span>Événements</span><span>${evM.length}</span></div>`+evM.map(a=>{const x=new Date(a.d[0]+'T12:00'),k=esc(agK(a));return `<div class="li" style="cursor:default"><span class="d">${x.getDate()} ${MS[x.getMonth()]}</span><span><span class="t" style="font-weight:400">${esc(agName(a))}</span>${a.d.length>1?`<span class="s">${a.d.length} jours</span>`:''}</span><span class="v hov"><button class="b sm" data-agrn="${k}" aria-label="Modifier ${esc(agName(a))}">✎ Modifier</button></span></div>`}).join(''):''}
+ ${agM.length?`<div class="mh"><span>À trier, depuis l'agenda</span><span>${agM.length}</span></div>`+agM.map(a=>{const x=new Date(a.d[0]+'T12:00'),k=esc(agK(a));return `<div class="li" style="cursor:default"><span class="d">${x.getDate()} ${MS[x.getMonth()]}</span><span><button class="lk t" data-agrn="${k}" title="Renommer ou lier" style="padding:0;min-height:0;color:var(--ink);text-align:left">${esc(agName(a))} <span style="color:var(--mut);font-size:13px">✎</span></button>${a.d.length>1?`<span class="s">${a.d.length} jours</span>`:''}</span><span class="v" style="display:flex;gap:6px"><button class="b sm p" data-agok="${k}" title="Garder comme événement pro">Garder</button><button class="b sm" data-aglk="${k}" title="C'est un projet : relier à sa facture">Lier</button><button class="b sm" data-agno="${k}" title="Retirer du calendrier">${a.id?'Supprimer':'Retirer'}</button></span></div>`}).join(''):''}
+ ${(()=>{const n=agAll().filter(a=>AGS[agK(a)]==='no'&&a.d.some(d=>d.startsWith(iso(year,m,1).slice(0,8)))).length;return n?`<p class="note" style="margin:8px 0 0">${n} événement${n>1?'s':''} retiré${n>1?'s':''} ce mois-ci · <button class="lk" data-agrs="${m}" style="color:var(--ac);min-height:0;padding:0">Rétablir</button></p>`:''})()}
+ <h2 style="margin-top:18px;font-size:16px">Jours par mois</h2><div class="mini">${jm.map((v,i)=>`<button data-calm="${i+1}" aria-pressed="${i+1===m}" title="${MO[i]} : ${v} j"><i style="height:${v/jmx*100}%"></i></button>`).join('')}</div><div class="blab">${MO.map(x=>`<span>${x[0]}</span>`).join('')}</div></section>
+ </div>
+ <section class="pn"><h2>Chronologie ${year}</h2>${chrono||'<p class="note">Aucune activité cette année.</p>'}</section>`;
+}
+
+function tbl(rows,chk,group){
+ if(!rows.length)return '<p class="note">Aucune facture.</p>';
+ let h=`<div class="scroll"><table class="stack"><thead><tr>${chk?'<th><span class="note">Sél.</span></th>':''}<th>N°</th><th>Émise</th><th>Client</th><th>Projet</th><th class="n">HT</th><th class="n">TTC</th><th>Statut</th><th>Décl.</th></tr></thead><tbody>`;
+ let lm=-1,lq=-1;
+ for(const r of rows){
+  const q=r.trimestre||(r.mois?Math.ceil(r.mois/3):0);
+  if(group&&q!==lq){lq=q;lm=-1;const qr=rows.filter(x=>(x.trimestre||(x.mois?Math.ceil(x.mois/3):0))===q),qp=qr.filter(x=>x.payee),k=`urssaf-${r.annee}-${q}`,dn=!!decs[k]||(qp.length>0&&qp.every(x=>x.urssaf_declaree));
+   h+=`<tr class="m q"><td colspan="${chk?9:8}"><span>${q?'T'+q+' · '+['janv-mars','avr-juin','juil-sept','oct-déc'][q-1]:'Sans trimestre'}</span><span class="qs">${eur(qp.reduce((s,x)=>s+caHT(x),0))} encaissés · URSSAF ${eur(urOf(qp))} · ${dn?'<span class="tag t-ok">Déclarée</span>':qp.length?'<span class="tag t-w">À déclarer</span>':'<span class="tag t-n">Rien</span>'}</span></td></tr>`}
+  if(group&&r.mois!==lm){lm=r.mois;const mr=rows.filter(x=>x.mois===lm);h+=`<tr class="m"><td colspan="${chk?9:8}">${lm?MO[lm-1]:'Trimestre '+(r.trimestre||'?')} · ${eur(mr.filter(x=>x.payee).reduce((s,x)=>s+caHT(x),0))} encaissés</td></tr>`}
+  const st=status(r),id=esc(r.id);
+  h+=`<tr data-id="${id}" class="${sel.has(String(r.id))?'sel':''}">${chk?`<td><input type="checkbox" data-c="${id}" ${sel.has(String(r.id))?'checked':''} aria-label="Sélectionner ${esc(r.numero||'')}"></td>`:''}
+  <td>${esc(r.numero||'—')}</td><td>${dday(r)}</td><td>${esc(r.production)}</td><td>${esc(r.projet)}${r.type==='debours'?' <span class="tag t-m">débours</span>':''}</td>
+  <td class="n">${eur2(r.montant_ht)}</td><td class="n">${eur2(ttc(r))}</td>
+  <td><span class="tag ${st==='ok'?'t-ok':st==='late'?'t-w':'t-m'}">${st==='ok'?'Payée':st==='late'?'En retard':'En attente'}</span></td>
+  <td class="dots">${r.annee<2023?'—':`${r.tva_declaree?'<b>TVA</b>':'TVA'} · ${r.urssaf_declaree?'<b>URS</b>':'URS'}`}</td></tr>`;
+ }
+ return h+'</tbody></table></div>';
+}
+
+function facV(){
+ let R=fac().filter(r=>r.annee===year);
+ if(q){const s=q.toLowerCase();R=R.filter(r=>[r.numero,r.production,r.projet,r.notes].join(' ').toLowerCase().includes(s))}
+ if(stat==='ok')R=R.filter(r=>r.payee);if(stat==='wait')R=R.filter(r=>!r.payee);
+ if(stat==='tva')R=R.filter(r=>r.payee&&!r.tva_declaree);if(stat==='ur')R=R.filter(r=>r.payee&&!r.urssaf_declaree);
+ R.sort((a,b)=>(a.mois||a.trimestre*3||0)-(b.mois||b.trimestre*3||0)||String(a.numero).localeCompare(String(b.numero),'fr',{numeric:true}));
+ return `<div id="drop" tabindex="0">Collez une capture de facture Shine ici (Ctrl-V) ou glissez une image · <button class="b" id="bFile" type="button">Choisir un fichier</button> <button class="b" id="bNew" type="button">Saisie manuelle</button><input type="file" id="file" accept="image/*" hidden><div id="msg"></div></div>
+ <div class="row">${yearSel()}<input id="q" type="search" placeholder="Rechercher client, projet, n°" value="${esc(q)}" aria-label="Rechercher">
+ <select id="st" aria-label="Filtre"><option value="">Toutes</option><option value="ok" ${stat==='ok'?'selected':''}>Payées</option><option value="wait" ${stat==='wait'?'selected':''}>Non payées</option><option value="tva" ${stat==='tva'?'selected':''}>TVA à déclarer</option><option value="ur" ${stat==='ur'?'selected':''}>URSSAF à déclarer</option></select>
+ <span class="note">Cochez des factures pour additionner leur CA.</span></div>
+ <section class="pn">${tbl(R,true,true)}</section>`;
+}
+
+function clients(){const m={};for(const r of fac()){const c=m[r.production]||(m[r.production]={n:r.production,ht:0,k:0,last:0,ys:new Set()});if(r.payee)c.ht+=r.montant_ht||0;c.k++;c.last=Math.max(c.last,r.annee);c.ys.add(r.annee)}return Object.values(m).sort((a,b)=>b.ht-a.ht)}
+function cliV(){
+ const C=clients(),rec=new Set(C.filter(c=>c.ys.size>1).map(c=>c.n));
+ return `<div class="row"><input id="cq" type="search" placeholder="Rechercher un client" aria-label="Rechercher un client"><span class="note">${C.length} clients depuis 2021 · ${rec.size} récurrents</span></div>
+ ${years().map(y=>{const m={};for(const r of fac().filter(r=>r.annee===y)){const c=m[r.production]||(m[r.production]={n:r.production,ht:0,k:0});c.ht+=caHT(r);c.k++}
+  const L=Object.values(m).sort((a,b)=>b.ht-a.ht),tot=L.reduce((s,c)=>s+c.ht,0);
+  return `<section class="cy"><div class="cyh"><h2>${y}</h2><span>${L.length} clients · ${eur(tot)} facturés</span></div>${L.map(c=>`<button class="cl" data-cl="${esc(c.n)}"><span class="cn">${esc(c.n)}${rec.has(c.n)?'<i title="Client récurrent"></i>':''}</span><span class="ck">${c.k} fact.</span><span class="ca pc" title="Part du CA ${y}">${tot?Math.round(c.ht/tot*100):0} %</span><span class="ca">${eur(c.ht)}</span></button>`).join('')}</section>`}).join('')}`;
+}
+let cliF={k:'ca',y:null};
+function cliD(){
+ const A=fac().filter(r=>r.production===cli).sort((a,b)=>b.annee-a.annee||String(b.date_emission||'').localeCompare(String(a.date_emission||''))||(b.mois||0)-(a.mois||0));
+ const W=A.filter(r=>r.type!=='debours'),tot=W.reduce((s,r)=>s+caHT(r),0);
+ const J=W.filter(r=>r.jours>0),jd=J.reduce((s,r)=>s+r.jours,0),tj=jd?J.reduce((s,r)=>s+caHT(r),0)/jd:0;
+ const dl=r=>r.date_paiement&&r.date_emission?Math.round((new Date(r.date_paiement)-new Date(r.date_emission))/864e5):null;
+ const D=W.filter(r=>dl(r)!==null&&dl(r)>=0),avgD=D.length?Math.round(D.reduce((s,r)=>s+dl(r),0)/D.length):null;
+ const ys=[...new Set(W.map(r=>r.annee))].sort((a,b)=>a-b);
+ const allYs=fac().filter(r=>ys.includes(r.annee)).reduce((s,r)=>s+caHT(r),0);
+ const unp=W.filter(r=>!r.payee);
+ const byY=ys.map(y=>[y,W.filter(r=>r.annee===y).reduce((s,r)=>s+caHT(r),0)]),ymx=Math.max(...byY.map(x=>x[1]),1);
+ const tjs=J.slice().sort((a,b)=>actKey(a).localeCompare(actKey(b))).map(r=>({r,t:caHT(r)/r.jours}));
+ const best=tjs.reduce((m,x)=>x.t>(m?.t||0)?x:m,null);
+ const T=[['ca','CA facturé',eur(tot),`${W.length} factures`],['tj','Tarif jour moyen',tj?eur(tj):'—',best?`max ${eur(best.t)}`:'jours inconnus'],['avg','Facture moyenne',eur(W.length?tot/W.length:0),'HT'],['days','Jours travaillés',jd?String(jd).replace('.',','):'—',`sur ${J.length} factures`],['delay','Délai de paiement',avgD!==null?avgD+' j':'—',D.length?`moyenne sur ${D.length}`:'dates manquantes'],['share','Part de ton CA',allYs?Math.round(tot/allYs*100)+' %':'—',`sur ${ys.length>1?ys[0]+'-'+ys[ys.length-1]:ys[0]||''}`],['first','Client depuis',ys.length?String(ys[0]):'—',`${ys.length} année${ys.length>1?'s':''} · dernière ${ys[ys.length-1]||''}`]];
+ if(unp.length)T.push(['unp','Impayés',eur(unp.reduce((s,r)=>s+ttc(r),0)),`${unp.length} facture${unp.length>1?'s':''} TTC`]);
+ let L=A.slice();if(cliF.y)L=L.filter(r=>r.annee===cliF.y);
+ const k=cliF.k;
+ if(k==='tj'||k==='days')L=L.filter(r=>r.jours>0);if(k==='tj')L.sort((a,b)=>caHT(b)/b.jours-caHT(a)/a.jours);
+ if(k==='avg')L.sort((a,b)=>caHT(b)-caHT(a));if(k==='delay'){L=L.filter(r=>dl(r)!==null);L.sort((a,b)=>dl(b)-dl(a))}if(k==='unp')L=L.filter(r=>!r.payee);if(k==='first')L.sort((a,b)=>actKey(a).localeCompare(actKey(b)));
+ const tjm=Math.max(...tjs.map(x=>x.t),1);
+ let spark='';if(tjs.length>1){const w=600,h=130,p=10,xs=i=>p+i*(w-2*p)/(tjs.length-1),mn=Math.min(...tjs.map(x=>x.t)),rg=Math.max(tjm-mn,1),yv=t=>h-p-(t-mn)/rg*(h-3*p);
+  spark=`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Évolution du tarif journalier"><polyline fill="none" stroke="var(--ac)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${tjs.map((x,i)=>xs(i)+','+yv(x.t)).join(' ')}"/></svg><div class="leg" style="display:flex;justify-content:space-between"><span>${dday(tjs[0].r)} ${tjs[0].r.annee}</span><span>${eur(mn)} → ${eur(tjm)}</span><span>${dday(tjs[tjs.length-1].r)} ${tjs[tjs.length-1].r.annee}</span></div>`}
+ const sub=r=>{const t=r.jours>0?caHT(r)/r.jours:0;return [esc(r.numero||''),r.jours?String(r.jours).replace('.',',')+' j':'',t?eur(t)+'/j':'',k==='delay'&&dl(r)!==null?'payée en '+dl(r)+' j':''].filter(Boolean).join(' · ')};
+ return `<button class="lk" id="back">← Clients</button>
+ <div class="ch"><h2>${esc(cli)}</h2><p>${ys.length?ys.join(' · '):''}</p></div>
+ <div class="tiles">${T.map(([key,l,v,sb])=>`<button class="tile" data-tile="${key}" aria-pressed="${cliF.k===key}"><small>${l}</small><strong>${v}</strong><span>${sb}</span></button>`).join('')}</div>
+ <div class="grid2"><section class="pn"><h2>CA par année</h2>${byY.map(([y,v])=>`<button class="li" data-cy="${y}" style="grid-template-columns:3.5em minmax(0,1fr) auto" aria-pressed="${cliF.y===y}"><span class="d" style="${cliF.y===y?'color:var(--ac);font-weight:600':''}">${y}</span><span><i style="display:block;height:10px;border-radius:3px;background:${cliF.y===y?'var(--ok)':'var(--ac)'};width:${v/ymx*100}%"></i></span><span class="v">${eur(v)}</span></button>`).join('')}<p class="note">Cliquez une année pour filtrer les factures.</p></section>
+ <section class="pn"><h2>Tarif journalier dans le temps</h2>${spark||'<p class="note">Pas assez de factures avec des jours renseignés.</p>'}</section></div>
+ <section class="pn"><div class="pnh"><h2>Factures${cliF.y?' '+cliF.y:''}</h2>${cliF.y||cliF.k!=='ca'?'<button class="b sm" id="cliRst">Tout afficher</button>':''}</div>
+ ${L.map(r=>`<button class="li" data-open="${esc(r.id)}"><span class="d">${dday(r)}${r.date_emission?'':' '+r.annee}</span><span><span class="t">${esc(r.projet||'—')}${r.type==='debours'?' <span class="tag t-m">débours</span>':''}</span><span class="s">${sub(r)}</span></span><span class="v">${eur(caHT(r))}<small class="${r.payee?'ok':status(r)==='late'?'w':'m'}">${r.payee?'Payée':'En attente'}</small></span></button>`).join('')||'<p class="note">Aucune facture pour ce filtre.</p>'}</section>`;
+}
+const actKey=r=>shoot(r).d[0];
+
+const ECH_U=(y,t)=>[`30 avr ${y}`,`31 juil ${y}`,`31 oct ${y}`,`31 janv ${y+1}`][t-1];
+function periods(y){
+ const F=fac().filter(r=>r.annee===y&&r.payee);
+ const tva=Array.from({length:12},(_,i)=>{const R=F.filter(r=>r.mois===i+1);const dep=all().filter(r=>r.type==='depense_tva'&&r.annee===y&&r.mois===i+1).reduce((s,r)=>s+(r.tva_deductible||0),0);
+  const col=R.reduce((s,r)=>s+(r.tva||0),0),k=`tva-${y}-${i+1}`;return{k,type:'tva',y,p:i+1,R,col,dep,du:col-dep,doc:decs[k],done:!!decs[k]||(R.length>0&&R.every(r=>r.tva_declaree))}});
+ const ur=[1,2,3,4].map(t=>{const R=F.filter(r=>r.trimestre===t);const ht=R.reduce((s,r)=>s+caHT(r),0),k=`urssaf-${y}-${t}`;return{k,type:'urssaf',y,p:t,R,ht,du:urOf(R),doc:decs[k],done:!!decs[k]||(R.length>0&&R.every(r=>r.urssaf_declaree))}});
+ return{tva,ur};
+}
+function echeances(){
+ const out=[];
+ for(const y of [CY-1,CY]){const{tva,ur}=periods(y);
+  for(const u of ur){const end=new Date(y,u.p*3,1);if(end<=NOW&&!u.done&&u.R.length)out.push([end,`URSSAF T${u.p} ${y}`,`avant le ${ECH_U(y,u.p)}`,u.du])}
+  for(const t of tva){const end=new Date(y,t.p,1);if(end<=NOW&&!t.done&&t.R.length)out.push([end,`TVA ${MO[t.p-1].toLowerCase()} ${y}`,`à déposer en ${MO[t.p%12].toLowerCase()}`,t.du])}}
+ out.sort((a,b)=>a[0]-b[0]);
+ if(!out.length)return '<p class="note">Tout est déclaré. Rien à faire pour le moment.</p>';
+ return out.slice(0,6).map(([,l,d,m])=>`<div class="ech"><span><b>${l}</b><small>${d}</small></span><strong>${eur(m)}</strong></div>`).join('');
+}
+function decV(){
+ const{tva,ur}=periods(year);
+ const st=x=>x.doc?`<span class="tag t-ok">Déclarée le ${fdate(x.doc.date_depot)}</span>`:x.done?'<span class="tag t-ok">Déclarée</span>':x.R.length?'<span class="tag t-w">À déclarer</span>':'<span class="tag t-n">Rien</span>';
+ const act=x=>x.R.length?(x.done?`<button class="b sm" data-undo="${x.k}">Annuler</button>`:`<button class="b sm p" data-dec="${x.k}">Préparer</button>`):'';
+ return `<div class="row">${yearSel()}<span class="note">URSSAF trimestrielle, taux ${String(+(rate(year)*100).toFixed(2)).replace('.',',')} % en ${year} (modifiable dans Réglages) · TVA mensuelle sur encaissements</span></div>
+ <div><section class="pn"><h2>URSSAF par trimestre</h2><div class="scroll"><table><thead><tr><th>Trimestre</th><th class="n">CA HT</th><th class="n">À payer</th><th>État</th><th></th></tr></thead><tbody>
+ ${ur.map(u=>`<tr data-q="${u.p}"><td>T${u.p}<br><span class="note">avant le ${ECH_U(year,u.p)}</span></td><td class="n">${eur2(u.ht)}</td><td class="n">${eur(u.doc?.montant_paye??u.du)}</td><td>${st(u)}</td><td>${act(u)}</td></tr>`).join('')}
+ </tbody></table></div><p class="note">Cliquez une ligne pour voir ses factures dans le listing.</p></section>
+ <section class="pn"><h2>TVA par mois</h2><div class="scroll"><table><thead><tr><th>Mois</th><th class="n">Collectée</th><th class="n">Déductible</th><th class="n">À payer</th><th>État</th><th></th></tr></thead><tbody>
+ ${tva.map(t=>`<tr data-mo="${t.p}"><td>${MO[t.p-1]}</td><td class="n">${eur2(t.col)}</td><td class="n">${eur2(t.dep)}</td><td class="n">${eur2(t.doc?.montant_paye??t.du)}</td><td>${st(t)}</td><td>${act(t)}</td></tr>`).join('')}
+ </tbody></table></div></section></div>`;
+}
+async function saveDec(k,v){if(v)decs[k]=v;else delete decs[k];try{localStorage.setItem('hubfl-decs',JSON.stringify(decs))}catch(e){}
+ if(db){try{v?await db.doc('declarations/'+k).set(v):await db.doc('declarations/'+k).delete()}catch(e){}}}
+async function undoDec(k){
+ const[type,y,p]=k.split('-'),P=periods(+y),x=(type==='tva'?P.tva:P.ur)[+p-1],f=type==='tva'?'tva_declaree':'urssaf_declaree';
+ const ids=decs[k]?.factures||x.R.map(r=>String(r.id));for(const id of ids)await save(String(id),{[f]:false});for(const id of decs[k]?.deductions||[])await save(String(id),{dec:null});await saveDec(k,null);render();
+}
+function setV(){
+ const ys=[...new Set([...years(),...Object.keys(SET.rates).map(Number)])].sort((a,b)=>b-a);
+ return `<section class="pn"><h2>Taux URSSAF par année</h2><p class="note">Taux global appliqué au CA HT encaissé, versement libératoire de l'impôt compris. Vérifiez-le chaque 1er janvier sur autoentrepreneur.urssaf.fr.</p>
+ <div class="rates">${ys.map(y=>`<label>${y}<span><input type="number" step="0.01" min="0" max="60" data-rate="${y}" value="${SET.rates[y]??''}" placeholder="${String(+(rate(y)*100).toFixed(2))}"> %</span></label>`).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="b p" id="saveSet">Enregistrer</button><span id="setMsg" class="note"></span></div></section>
+ <section class="pn"><h2>Détail du taux URSSAF</h2><p class="note">Le taux global ci-dessus est remplacé par la somme du détail quand il existe. Valeurs 2026 tirées de ta déclaration T4 (23,044 %). 2027 reprend 2026 : à vérifier sur ta première déclaration.</p>
+ ${[CY,CY-1].map(y=>{const d=det(y)||{...DEFD};return `<h3 style="margin:14px 0 6px;font-size:16px">${y} · ${String(+(Object.values(d).reduce((s,v)=>s+(+v||0),0)).toFixed(3)).replace('.',',')} %</h3><div class="rates">${Object.keys(DN).map(k=>`<label>${DN[k]}<span><input type="number" step="0.001" min="0" max="40" data-det="${y}-${k}" value="${d[k]??''}"> %</span></label>`).join('')}</div>`}).join('')}
+ <div class="row" style="margin-top:14px"><button class="b p" id="saveDet">Enregistrer le détail</button><span id="detMsg" class="note"></span></div></section>
+ <section class="pn"><h2>Tes déclarations</h2><p>URSSAF : trimestrielle. TVA : mensuelle, sur les encaissements. Versement libératoire de l'impôt : oui.</p></section>`;
+}
+
+function bankV(){
+ return `<section class="pn"><h2>Connexion Shine</h2><p>La synchronisation automatique des virements passera par Enable Banking dès la mise en ligne du Hub. Ici, dans le prototype, le rapprochement se fait en cochant « Payée » sur la facture.</p>
+ <p class="note">Fonctionnement prévu : chaque virement reçu est comparé au TTC des factures en attente, et le Hub propose l'association à valider d'un clic.</p></section>
+ <section class="pn"><h2>Factures qui attendent un virement</h2>${waitList(fac().filter(r=>!r.payee))}</section>`;
+}
+
+function bindView(){
+ for(const tr of document.querySelectorAll('tbody tr[data-id]'))tr.addEventListener('click',e=>{if(e.target.closest('input'))return;openDlg(tr.dataset.id)});
+ for(const c of document.querySelectorAll('input[data-c]'))c.addEventListener('change',()=>{c.checked?sel.add(c.dataset.c):sel.delete(c.dataset.c);c.closest('tr').classList.toggle('sel',c.checked);selbar()});
+ const qi=$('#q');if(qi)qi.oninput=()=>{q=qi.value;const p=qi.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+ const st=$('#st');if(st)st.onchange=()=>{stat=st.value;render()};
+ const cq=$('#cq');if(cq)cq.oninput=()=>{const s=cq.value.toLowerCase();for(const b of document.querySelectorAll('.cl'))b.hidden=!b.dataset.cl.toLowerCase().includes(s);for(const c of document.querySelectorAll('.cy'))c.hidden=![...c.querySelectorAll('.cl')].some(b=>!b.hidden)};
+ for(const b of document.querySelectorAll('.cl'))b.onclick=()=>{cli=b.dataset.cl;cliF={k:'ca',y:null};render();scrollTo(0,0)};
+ for(const b of document.querySelectorAll('[data-dec]'))b.onclick=e=>{e.stopPropagation();prepDec(b.dataset.dec)};
+ for(const b of document.querySelectorAll('[data-undo]'))b.onclick=e=>{e.stopPropagation();undoDec(b.dataset.undo)};
+ const sd=$('#saveDet');if(sd)sd.onclick=async()=>{for(const i of document.querySelectorAll('[data-det]')){const[y,k]=i.dataset.det.split('-');const v=parseFloat(i.value);SET.detail=SET.detail||{};SET.detail[y]=SET.detail[y]||{};SET.detail[y][k]=isNaN(v)?0:v}try{localStorage.setItem('hubfl-set',JSON.stringify(SET))}catch(e){}if(db){try{await db.doc('reglages/main').set(SET)}catch(e){}}render();$('#detMsg')&&($('#detMsg').textContent='Enregistré')};
+ const ss=$('#saveSet');if(ss)ss.onclick=async()=>{for(const i of document.querySelectorAll('[data-rate]')){const v=parseFloat(i.value);if(!isNaN(v))SET.rates[i.dataset.rate]=v}try{localStorage.setItem('hubfl-set',JSON.stringify(SET))}catch(e){}if(db){try{await db.doc('reglages/main').set(SET)}catch(e){}}$('#setMsg').textContent='Enregistré'};
+ const bk=$('#back');if(bk)bk.onclick=()=>{cli=null;cliF={k:'ca',y:null};render()};
+ for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>openDlg(b.dataset.open);
+ for(const b of document.querySelectorAll('[data-tile]'))b.onclick=()=>{cliF.k=cliF.k===b.dataset.tile?'ca':b.dataset.tile;render()};
+ for(const b of document.querySelectorAll('[data-cy]'))b.onclick=()=>{cliF.y=cliF.y===+b.dataset.cy?null:+b.dataset.cy;render()};
+ const cr=$('#cliRst');if(cr)cr.onclick=()=>{cliF={k:'ca',y:null};render()};
+ for(const b of document.querySelectorAll('[data-agok]'))b.onclick=()=>saveAg(b.dataset.agok,'ok');
+ const delP=k=>{if(k.startsWith('p:')){saveAg(k,null);saveEvp(k.slice(2),null);return true}};
+ for(const b of document.querySelectorAll('[data-agno]'))b.onclick=()=>{if(!delP(b.dataset.agno))saveAg(b.dataset.agno,'no')};
+ for(const b of document.querySelectorAll('[data-agu]'))b.onclick=()=>{if(!delP(b.dataset.agu))saveAg(b.dataset.agu,null)};
+ for(const b of document.querySelectorAll('[data-aglk]'))b.onclick=()=>{const a=agAll().find(x=>agK(x)===b.dataset.aglk);if(a)openEv(a)};
+ for(const b of document.querySelectorAll('[data-agrn]'))b.onclick=()=>{const a=agAll().find(x=>agK(x)===b.dataset.agrn);if(a)openEv(a,true)};
+ const ea=$('#evAdd');if(ea)ea.onclick=()=>openEv(null);
+ for(const b of document.querySelectorAll('[data-agrs]'))b.onclick=async()=>{for(const a of agAll())if(AGS[agK(a)]==='no'&&a.d.some(d=>d.startsWith(iso(year,+b.dataset.agrs,1).slice(0,8))))await saveAg(agK(a),null)};
+ const cp=$('#calP');if(cp)cp.onclick=()=>{calM.m--;render()};const cn=$('#calN');if(cn)cn.onclick=()=>{calM.m++;render()};
+ for(const b of document.querySelectorAll('[data-calm]'))b.onclick=()=>{calM.m=+b.dataset.calm;render()};
+ for(const tr of document.querySelectorAll('tr[data-q]'))tr.onclick=()=>{view='fac';stat='';q='';sel=new Set(fac().filter(r=>r.annee===year&&r.payee&&r.trimestre===+tr.dataset.q).map(r=>String(r.id)));render2()};
+ for(const tr of document.querySelectorAll('tr[data-mo]'))tr.onclick=()=>{view='fac';stat='';q='';sel=new Set(fac().filter(r=>r.annee===year&&r.payee&&r.mois===+tr.dataset.mo).map(r=>String(r.id)));render2()};
+ const d=$('#drop');if(d){d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readImg(f)};
+  $('#bFile').onclick=()=>$('#file').click();$('#file').onchange=e=>{const f=e.target.files[0];if(f)readImg(f)};$('#bNew').onclick=()=>openDlg(null)}
+}
+function render2(){for(const b of document.querySelectorAll('#nav button'))b.setAttribute('aria-current',b.dataset.v==='fac');render()}
+
+function selbar(){
+ const R=fac().filter(r=>sel.has(String(r.id)));const b=$('#selbar');b.classList.toggle('on',R.length>0&&view==='fac');
+ const ht=R.reduce((s,r)=>s+caHT(r),0),tv=R.reduce((s,r)=>s+(r.tva||0),0);
+ $('#sN').textContent=R.length;$('#sHT').textContent=eur2(ht);$('#sTVA').textContent=eur2(tv);$('#sTTC').textContent=eur2(ht+tv);$('#sUR').textContent=eur(urOf(R));
+ const dup=R.filter(r=>r.tva_declaree).length;$('#bTva').title=dup?dup+' déjà déclarée(s) pour la TVA':'';
+}
+$('#bClr').onclick=()=>{sel.clear();render()};
+$('#bCopy').onclick=async()=>{const ht=fac().filter(r=>sel.has(String(r.id))).reduce((s,r)=>s+caHT(r),0);try{await navigator.clipboard.writeText(String(Math.round(ht)));$('#bCopy').textContent='Copié'}catch(e){$('#bCopy').textContent=Math.round(ht)+''}setTimeout(()=>$('#bCopy').textContent='Copier le HT',1500)};
+$('#bTva').onclick=()=>openDec('tva',fac().filter(r=>sel.has(String(r.id))));$('#bUr').onclick=()=>openDec('urssaf',fac().filter(r=>sel.has(String(r.id))));
+
+$('#eCancel').onclick=()=>$('#edlg').close();
+$('#eDel').onclick=async()=>{const k=EDK;$('#edlg').close();if(!k)return;if(k.startsWith('p:')){await saveAg(k,null);await saveEvp(k.slice(2),null)}else await saveAg(k,'no')};
+$('#eUn').onclick=async()=>{const k=EDK;$('#edlg').close();if(k)await saveAg(k,null)};
+$('#efrm').addEventListener('submit',async e=>{e.preventDefault();const fid=$('#eFac').value;
+ let a=EDK?agAll().find(x=>agK(x)===EDK):null;
+ if(!a){const t=$('#eTit').value.trim();if(!t||!$('#eD1').value)return;a={t,d:dayRange($('#eD1').value,$('#eD2').value)}}
+ else{const nt=$('#eTit').value.trim();if(!$('#eTL').hidden&&nt&&nt!==agName(a))await renameAg(a,nt)}
+ $('#edlg').close();
+ if(fid){await save(fid,{date_shoot:a.d.join(', ')});if(EDK){if(EDK.startsWith('p:'))await saveEvp(EDK.slice(2),null);await saveAg(EDK,null)}}
+ else if(!EDK){const id='e'+Date.now();await saveEvp(id,{t:a.t,d:a.d});await saveAg('p:'+id,'ok')}
+});
+/* ---------- Dialogue de déclaration ---------- */
+let DD=null;
+const tvaOf=r=>r.tva!=null?r.tva:Math.round(caHT(r)*20)/100;
+function prepDec(k){const[type,y,p]=k.split('-'),P=periods(+y),x=(type==='tva'?P.tva:P.ur)[+p-1],f=type==='tva'?'tva_declaree':'urssaf_declaree';openDec(type,x.R.filter(r=>!r[f]).length?x.R.filter(r=>!r[f]):x.R,{y:+y,p:+p})}
+function openDec(type,R,per){
+ if(!R.length)return;
+ const f=type==='tva'?'tva_declaree':'urssaf_declaree';
+ let y,p;if(per){y=per.y;p=per.p}else{const c={};for(const r of R){const key=r.annee+'-'+(type==='tva'?r.mois:r.trimestre);c[key]=(c[key]||0)+1}const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0].split('-');y=+top[0];p=+top[1]}
+ DD={type,ids:new Set(R.map(r=>String(r.id))),R,y,p,dep:new Set()};
+ $('#ddT').textContent=type==='tva'?'Déclarer la TVA':'Déclarer l\'URSSAF';
+ const opts=[];for(const yy of [y-1,y,y+1].filter(v=>v<=CY))for(let i=1;i<=(type==='tva'?12:4);i++)opts.push(`<option value="${yy}-${i}" ${yy===y&&i===p?'selected':''}>${type==='tva'?MO[i-1]+' '+yy:'T'+i+' '+yy}</option>`);
+ $('#dPer').innerHTML=opts.join('');$('#dDate').value=today();
+ $('#dFac').innerHTML=R.map(r=>`<label><input type="checkbox" data-df="${esc(r.id)}" checked><span>${esc(r.production)}${r.projet?' · '+esc(r.projet):''}<small>${esc(r.numero||'')} · ${dday(r)}${r[f]?' · déjà déclarée':''}</small></span><span class="n">${eur2(caHT(r))}${type==='tva'?`<small class="note" style="display:block;text-align:right">TVA ${eur2(tvaOf(r))}</small>`:''}</span></label>`).join('');
+ $('#dTvaBox').hidden=type!=='tva';$('#dUrBox').hidden=type!=='urssaf';
+ $('#dRate').value=String(+(rate(y)*100).toFixed(2));
+ decDeps();decCalc(true);$('#ddlg').showModal();
+}
+function decDeps(){
+ const D=all().filter(r=>r.type==='depense_tva'&&(!r.dec||r.dec===`tva-${DD.y}-${DD.p}`)&&(r.annee>=DD.y-1&&r.annee<=DD.y));
+ $('#dDep').innerHTML=D.map(r=>`<label><input type="checkbox" data-dd="${esc(r.id)}" ${DD.dep.has(String(r.id))?'checked':''}><span>${esc(r.projet||'Dépense')}<small>${MO[(r.mois||1)-1]} ${r.annee}</small></span><span class="n neg">− ${eur2(r.tva_deductible)}</span></label>`).join('')||'<p class="note">Aucune dépense enregistrée.</p>';
+ for(const c of document.querySelectorAll('[data-dd]'))c.onchange=()=>{c.checked?DD.dep.add(c.dataset.dd):DD.dep.delete(c.dataset.dd);decCalc(true)};
+}
+function decCalc(setPaid){
+ const R=DD.R.filter(r=>DD.ids.has(String(r.id))),ht=R.reduce((s,r)=>s+caHT(r),0);let du,h;
+ if(DD.type==='tva'){const col=R.reduce((s,r)=>s+tvaOf(r),0),ded=all().filter(r=>DD.dep.has(String(r.id))).reduce((s,r)=>s+(r.tva_deductible||0),0);du=col-ded;
+  h=`<div><span>CA HT (${R.length} facture${R.length>1?'s':''})</span><span>${eur2(ht)}</span></div><div><span>TVA collectée (20 %)</span><span>${eur2(col)}</span></div><div><span>TVA déductible</span><span class="neg" style="color:var(--ok)">− ${eur2(ded)}</span></div><div class="tot"><span>TVA à payer</span><span>${eur2(Math.max(du,0))}</span></div>${du<0?'<p class="note" style="margin:0">Crédit de TVA : rien à payer ce mois-ci.</p>':''}`}
+ else{const rt=parseFloat($('#dRate').value)||0;du=ht*rt/100;h=`<div><span>CA HT (${R.length} facture${R.length>1?'s':''})</span><span>${eur2(ht)}</span></div><div><span>Taux global</span><span>${String(rt).replace('.',',')} %</span></div>${(()=>{const d=det(DD.y);if(!d)return '';const tot=Object.values(d).reduce((s,v)=>s+(+v||0),0)||1;return Object.keys(DN).map(k=>`<div class="note" style="font-size:13px"><span>· ${DN[k]} ${String(d[k]).replace('.',',')} %</span><span>${eur2(ht*rt/100*(d[k]||0)/tot)}</span></div>`).join('')})()}<div class="tot"><span>URSSAF à payer</span><span>${eur2(du)}</span></div>`}
+ DD.ht=ht;DD.du=Math.round(Math.max(du,0)*100)/100;$('#dSum').innerHTML=h;if(setPaid)$('#dPaid').value=DD.du;
+}
+$('#dFac').addEventListener('change',e=>{const c=e.target.closest('[data-df]');if(!c)return;c.checked?DD.ids.add(c.dataset.df):DD.ids.delete(c.dataset.df);decCalc(true)});
+$('#dRate').oninput=()=>decCalc(true);
+$('#dPer').onchange=()=>{const[a,b]=$('#dPer').value.split('-').map(Number);DD.y=a;DD.p=b;if(DD.type==='urssaf')$('#dRate').value=String(+(rate(a)*100).toFixed(2));decDeps();decCalc(true)};
+$('#dClose').onclick=()=>$('#ddlg').close();
+$('#dDepAdd').onclick=async()=>{const v=parseFloat($('#dDepV').value);if(!v)return;const id='d'+Date.now();await save(id,{type:'depense_tva',projet:$('#dDepL').value.trim()||'Dépense',tva_deductible:v,annee:DD.y,mois:DD.type==='tva'?DD.p:null,annee_emission:DD.y});DD.dep.add(id);$('#dDepL').value='';$('#dDepV').value='';decDeps();decCalc(true)};
+$('#dfrm').addEventListener('submit',async e=>{e.preventDefault();
+ const{type,y,p}=DD,k=`${type}-${y}-${p}`,f=type==='tva'?'tva_declaree':'urssaf_declaree',ids=[...DD.ids];if(!ids.length)return;
+ const paid=parseFloat($('#dPaid').value);const old=decs[k];
+ for(const id of ids)await save(id,{[f]:true});
+ for(const id of DD.dep)await save(id,{dec:k});
+ const doc={type,annee:y,periode:p,factures:[...new Set([...(old?.factures||[]),...ids])],deductions:[...new Set([...(old?.deductions||[]),...DD.dep])],base:Math.round(((old?.base||0)+DD.ht)*100)/100,montant_du:Math.round(((old?.montant_du||0)+DD.du)*100)/100,montant_paye:Math.round(((old?.montant_paye||0)+(isNaN(paid)?DD.du:paid))*100)/100,date_depot:$('#dDate').value||today()};
+ if(type==='urssaf')doc.taux=parseFloat($('#dRate').value)||null;
+ await saveDec(k,doc);$('#ddlg').close();sel.clear();render()});
+$('#bUn').onclick=async()=>{const ids=[...sel];for(const id of ids)await save(id,{tva_declaree:false,urssaf_declaree:false});sel.clear();render()};
+
+$('#fM').innerHTML=MO.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+function openDlg(id,pre){
+ editId=id;const r=id?all().find(x=>String(x.id)===String(id)):{annee:CY,mois:NOW.getMonth()+1,...(pre||{})};
+ $('#dT').textContent=id?'Facture '+(r.numero||''):'Nouvelle facture';
+ $('#fProd').value=r.production||'';$('#fProj').value=r.projet||'';$('#fNum').value=r.numero||'';$('#fDate').value=r.date_emission||'';
+ $('#fHT').value=r.montant_ht??'';$('#fTVA').value=r.tva??(r.montant_ht?(r.montant_ht*0.2).toFixed(2):'');$('#fJ').value=r.jours??'';$('#fShoot').value=r.date_shoot||'';$('#fPaid').value=r.date_paiement||'';
+ $('#fY').value=r.annee||CY;$('#fM').value=r.mois||NOW.getMonth()+1;$('#fNotes').value=r.notes||'';
+ $('#fP').checked=!!r.payee;$('#fPaid').required=!!r.payee;$('#fTD').checked=!!r.tva_declaree;$('#fUD').checked=!!r.urssaf_declaree;
+ $('#dDel').hidden=!id;const im=$('#dImg');im.hidden=!(pre&&pre._img);if(pre&&pre._img)im.src=pre._img;
+ $('#dlg').showModal();
+}
+$('#dCancel').onclick=()=>$('#dlg').close();
+$('#fP').onchange=()=>{const c=$('#fP').checked;$('#fPaid').required=c;if(c&&!$('#fPaid').value){$('#fPaid').focus();msg('Indique la date du virement reçu.')}};$('#fPaid').oninput=()=>{if($('#fPaid').value){$('#fP').checked=true;$('#fPaid').required=true}};
+$('#dDel').onclick=()=>{if(editId){save(editId,{deleted:true});$('#dlg').close()}};
+$('#fHT').oninput=()=>{const v=parseFloat($('#fHT').value);if(!isNaN(v)&&+$('#fY').value>=2023)$('#fTVA').value=(v*0.2).toFixed(2)};
+$('#frm').addEventListener('submit',e=>{e.preventDefault();
+ const ht=parseFloat($('#fHT').value)||0,tv=parseFloat($('#fTVA').value)||0,m=+$('#fM').value;
+ const num=$('#fNum').value.trim();
+ if(!editId&&num&&fac().some(r=>r.numero===num)){msg('Le numéro '+num+' existe déjà.');}
+ const o={production:$('#fProd').value.trim(),projet:$('#fProj').value.trim(),numero:num||null,date_emission:$('#fDate').value||null,montant_ht:ht,tva:tv,montant_ttc:Math.round((ht+tv)*100)/100,
+  jours:parseFloat($('#fJ').value)||null,date_shoot:$('#fShoot').value.trim()||null,date_paiement:$('#fPaid').value||null,annee:+$('#fY').value,mois:m,trimestre:Math.ceil(m/3),notes:$('#fNotes').value.trim()||null,
+  payee:$('#fP').checked,tva_declaree:$('#fTD').checked,urssaf_declaree:$('#fUD').checked,type:'facture'};
+ save(editId||('n'+Date.now()),o);$('#dlg').close()});
+
+document.addEventListener('paste',e=>{if(view!=='fac'||$('#dlg').open)return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();readImg(it.getAsFile())}});
+async function readImg(file){
+ const url=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
+ const sample=await claude.use('sample');
+ if(!sample){msg('Lecture automatique indisponible ici : complétez la facture à la main.');openDlg(null,{_img:url});return}
+ msg('Lecture de la facture…');
+ try{
+  const j=await sample.json(`Voici la capture d'une facture émise par un vidéaste freelance français (outil Shine). Extrais les champs et réponds uniquement en JSON avec les clés : client (nom de l'entreprise facturée), projet (objet ou description courte de la prestation), numero, date_emission (AAAA-MM-JJ), jours (nombre total de jours facturés ou null), montant_ht, tva, montant_ttc (nombres). Mets null si absent.`,{images:[file],modelTier:'default'});
+  msg('');openDlg(null,{_img:url,production:j.client||'',projet:j.projet||'',numero:j.numero||'',date_emission:j.date_emission||'',montant_ht:j.montant_ht,tva:j.tva,jours:j.jours});
+ }catch(err){msg(err.code==='rate_limited'?'Trop de demandes, réessayez dans un moment.':'Lecture impossible : complétez à la main.');openDlg(null,{_img:url})}
+}
+
+fetch('historique.json').then(r=>r.json()).then(d=>{base=d;render()}).catch(()=>{$('#main').innerHTML='<p>Historique introuvable.</p>'});
+(async()=>{try{db=await claude.use('db');if(!db)return;db.collection('declarations').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;decs={};for(const d of s.docs)decs[d.id]={...d.data()};if(base.length&&!$('#dlg').open&&!$('#ddlg').open&&!$('#edlg').open&&view!=='set')render()});db.collection('agenda_noms').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;AGN={};for(const d of s.docs){const x=d.data();if(x.k)AGN[x.k]=x.n}try{localStorage.setItem('hubfl-agn',JSON.stringify(AGN))}catch(e){}if(base.length&&view==='act')render()});db.collection('evenements').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;EVP={};for(const d of s.docs)EVP[d.id]=d.data();try{localStorage.setItem('hubfl-evp',JSON.stringify(EVP))}catch(e){}if(base.length&&view==='act')render()});db.collection('agenda').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;AGS={};for(const d of s.docs){const x=d.data();if(x.k)AGS[x.k]=x.v}try{localStorage.setItem('hubfl-ag',JSON.stringify(AGS))}catch(e){}if(base.length&&view==='act')render()});db.doc('reglages/main').onSnapshot(d=>{if(d.exists&&d.data().rates){SET={...d.data()};if(base.length&&!$('#dlg').open&&!$('#ddlg').open&&!$('#edlg').open&&view!=='set')render()}});db.collection('factures').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;for(const d of s.docs)over[d.id]={...d.data()};try{localStorage.setItem(LS,JSON.stringify(over))}catch(e){}if(base.length&&!$('#dlg').open&&!$('#ddlg').open&&!$('#edlg').open)render()})}catch(e){}})();
+}
+</script>
+</body>
+</html>
