@@ -12,6 +12,7 @@ const b64uStr = s => b64u(enc.encode(s));
 
 // ---------- Session (cookie signé HMAC) ----------
 async function hmac(secret, msg) {
+  if (!secret) throw new Error('Secret SESSION_SECRET manquant dans Cloudflare (Settings → Variables and Secrets)');
   const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64u(await crypto.subtle.sign('HMAC', key, enc.encode(msg)));
 }

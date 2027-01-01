@@ -5,6 +5,7 @@
   const api = async (path, opt) => {
     const r = await fetch('/api' + path, { credentials: 'same-origin', ...opt });
     if (r.status === 401) { showLogin(); throw new Error('login'); }
+    if (!r.ok) { const e = (await r.json().catch(() => ({}))).error || r.status; warn('Le serveur a refusé la demande : ' + e); throw new Error(e); }
     return r.json();
   };
   const snapDoc = d => ({ id: d.id, exists: true, data: () => d.data });
@@ -46,6 +47,11 @@
   };
   window.claude = { use: async name => (name === 'db' ? db : name === 'sample' ? sample : null) };
 
+  function warn(t) {
+    let b = document.getElementById('srvwarn');
+    if (!b) { b = document.createElement('div'); b.id = 'srvwarn'; b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:98;padding:10px 14px;border-radius:8px;background:#3a1d1d;color:#ffb4a8;font:14px Geist,system-ui'; document.body.appendChild(b); }
+    b.textContent = t;
+  }
   function showLogin() {
     if (document.getElementById('login')) return;
     const d = document.createElement('div');
@@ -61,5 +67,5 @@
       if (r.ok) location.reload(); else d.querySelector('#pwm').textContent = 'Mot de passe incorrect';
     };
   }
-  fetch('/api/bank/status', { credentials: 'same-origin' }).then(r => { if (r.status === 401) showLogin(); });
+  fetch('/api/bank/status', { credentials: 'same-origin' }).then(async r => { if (r.status === 401) showLogin(); else if (!r.ok) warn('Le serveur a refusé la demande : ' + ((await r.json().catch(() => ({}))).error || r.status)); });
 })();

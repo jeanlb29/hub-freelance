@@ -1,5 +1,8 @@
 name = "hub-freelance"
 main = "src/index.js"
+# Garde les variables ajoutées dans le tableau de bord Cloudflare à chaque déploiement.
+keep_vars = true
+
 compatibility_date = "2026-12-01"
 
 # Fichiers du front (index.html, historique.json, agenda.json)
